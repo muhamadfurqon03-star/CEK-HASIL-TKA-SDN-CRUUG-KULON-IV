@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cek Hasil TKA - SDN Curug Kulon IV</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-slate-50 font-sans min-h-screen flex flex-col">
+
+    <header class="bg-gradient-to-r header-gradient from-blue-700 to-indigo-800 text-white shadow-lg py-6 px-4 text-center relative">
+        <h1 class="text-2xl md:text-3xl font-bold tracking-wide uppercase">SD NEGERI CURUG KULON IV</h1>
+        <p class="text-blue-100 text-sm md:text-base mt-1 font-medium">Aplikasi Cek Hasil Tes Kemampuan Akademik (TKA)</p>
+        
+        <button onclick="switchMode()" id="btnSwitch" class="absolute top-4 right-4 bg-white/20 hover:bg-white/30 text-white text-xs md:text-sm font-semibold py-1.5 px-3 rounded-full transition duration-300">
+            <i class="fas fa-user-shield mr-1"></i> Mode Admin
+        </button>
+    </header>
+
+    <main class="flex-grow container mx-auto px-4 py-8 max-w-4xl">
+        
+        <div id="sectionSiswa" class="block space-y-6">
+            <div class="bg-white rounded-2xl shadow-md p-6 md:p-8 border border-slate-100">
+                <h2 class="text-xl font-bold text-slate-800 mb-4 flex items-center">
+                    <i class="fas fa-search text-blue-600 mr-2"></i> Pencarian Hasil Nilai Siswa
+                </h2>
+                <p class="text-slate-500 text-sm mb-6">Silakan masukkan Nomor Induk Siswa Nasional (NISN) Anda untuk melihat hasil evaluasi Matematika dan Bahasa Indonesia.</p>
+                
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <div class="relative flex-grow">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                            <i class="fas fa-id-card"></i>
+                        </span>
+                        <input type="number" id="inputNisn" placeholder="Contoh: 123612523" class="w-full pl-10 pr-4 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition text-lg tracking-wider">
+                    </div>
+                    <button onclick="cariSiswa()" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-3 rounded-xl shadow-md hover:shadow-lg transition duration-300 flex items-center justify-center gap-2 text-lg">
+                        <i class="fas fa-magnifying-glass"></i> Periksa
+                    </button>
+                </div>
+            </div>
+
+            <div id="hasilPencarian" class="hidden"></div>
+        </div>
+
+
+        <div id="sectionAdmin" class="hidden space-y-6">
+            <div class="bg-white rounded-2xl shadow-md p-6 border border-slate-100">
+                <h2 class="text-xl font-bold text-slate-800 mb-2 flex items-center">
+                    <i class="fas fa-database text-indigo-600 mr-2"></i> Panel Input Data Admin
+                </h2>
+                <p class="text-slate-500 text-sm mb-6">Tambahkan data siswa baru secara manual ke dalam sistem sementara ini.</p>
+                
+                <form id="formAdmin" onsubmit="tambahDataSiswa(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">Nomor Peserta</label>
+                        <input type="text" id="admNoPeserta" required placeholder="T1-26-30-08-0173-xxxx-x" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">NISN</label>
+                        <input type="number" id="admNisn" required placeholder="10 Digit Angka" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">Nama Lengkap Peserta</label>
+                        <input type="text" id="admNama" required placeholder="Nama Siswa (Huruf Kapital)" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">Tempat, Tanggal Lahir</label>
+                        <input type="text" id="admTtl" required placeholder="TANGERANG, 17 Desember 2013" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">Nilai Matematika & Kategori</label>
+                        <input type="text" id="admMt" required placeholder="50.00 (Memadai)" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">Nilai Bahasa Indonesia & Kategori</label>
+                        <input type="text" id="admBi" required placeholder="63.33 (Memadai)" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+                    </div>
+                    
+                    <div class="md:col-span-2 pt-2">
+                        <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-lg shadow transition duration-300">
+                            <i class="fas fa-plus-circle mr-1"></i> Simpan ke Sistem Sementara
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-md p-6 border border-slate-100 overflow-x-auto">
+                <h3 class="font-bold text-slate-800 mb-3"><i class="fas fa-table mr-1 text-slate-500"></i> Total Data Terdaftar (<span id="totalSiswa">0</span> Siswa)</h3>
+                <table class="w-full text-sm text-left text-slate-600 min-w-[600px]">
+                    <thead class="text-xs text-slate-700 uppercase bg-slate-100">
+                        <tr>
+                            <th class="px-3 py-2">NISN</th>
+                            <th class="px-3 py-2">Nama</th>
+                            <th class="px-3 py-2">Matematika</th>
+                            <th class="px-3 py-2">B. Indonesia</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabelSiswaAdmin" class="divide-y divide-slate-100">
+                        </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="bg-slate-800 text-slate-400 py-4 text-center text-xs border-t border-slate-700">
+        &copy; 2026 SD NEGERI CURUG KULON IV. All Rights Reserved.
+    </footer>
+
+    <script>
+        // Database Mentah Berdasarkan Lampiran CSV Anda
+        let databaseSiswa = [
+            { nisn: "0123612523", nama: "RAFKA DWI PURNAMA", nopes: "T1-26-30-08-0173-0001-8", ttl: "MAGETAN, 4 Juli 2012", mt: "50.00\n(Memadai)", bi: "63.33\n(Memadai)" },
+            { nisn: "3131468518", nama: "ARZETY SHOFIE SALSABILLA", nopes: "T1-26-30-08-0173-0002-7", ttl: "TANGERANG, 14 Juni 2013", mt: "53.33\n(Memadai)", bi: "76.67\n(Baik)" },
+            { nisn: "0139862465", nama: "MIR'ATUN NURIYAH", nopes: "T1-26-30-08-0173-0003-6", ttl: "TANGERANG, 24 November 2013", mt: "30.00\n(Kurang)", bi: "56.67\n(Memadai)" },
+            { nisn: "3132007558", nama: "NAURA SALSABILA", nopes: "T1-26-30-08-0173-0004-5", ttl: "Tangerang, 16 Oktober 2013", mt: "50.00\n(Memadai)", bi: "66.67\n(Memadai)" },
+            { nisn: "3130632479", nama: "MUHAMAD AL HAFIDZ", nopes: "T1-26-30-08-0173-0005-4", ttl: "TANGERANG, 9 Oktober 2013", mt: "33.33\n(Memadai)", bi: "30.00\n(Kurang)" },
+            { nisn: "0132502815", nama: "FAEYZA DHIYA RAYYAN", nopes: "T1-26-30-08-0173-0006-3", ttl: "Tangerang, 4 Juli 2013", mt: "36.67\n(Memadai)", bi: "83.33\n(Baik)" },
+            { nisn: "3149417401", nama: "MUHAMMAD PADHIL ABYAN", nopes: "T1-26-30-08-0173-0007-2", ttl: "TANGERANG, 24 Januari 2014", mt: "60.00\n(Baik)", bi: "63.33\n(Memadai)" },
+            { nisn: "3140946070", nama: "MOHAMAD IYUS SAPUTRA", nopes: "T1-26-30-08-0173-0008-9", ttl: "Tangerang, 6 Februari 2014", mt: "40.00\n(Memadai)", bi: "56.67\n(Memadai)" },
+            { nisn: "0131845770", nama: "MUHAMAD RIZKI ARDIANSYAH", nopes: "T1-26-30-08-0173-0009-8", ttl: "Tangerang, 5 Desember 2013", mt: "53.33\n(Memadai)", bi: "63.33\n(Memadai)" },
+            { nisn: "3130421786", nama: "AUFAA ADELIA SYAKIRA", nopes: "T1-26-30-08-0173-0010-7", ttl: "Tangerang, 22 September 2013", mt: "36.67\n(Memadai)", bi: "73.33\n(Memadai)" },
+            { nisn: "3127041549", nama: "MUHAMAD FURQON", nopes: "T1-26-30-08-0173-0011-6", ttl: "Tangerang, 16 Desember 2012", mt: "26.67\n(Kurang)", bi: "56.67\n(Memadai)" },
+            { nisn: "3144241161", nama: "ADITYA NAUFAL PRATAMA", nopes: "T1-26-30-08-0173-0012-5", ttl: "TANGERANG, 24 Maret 2014", mt: "23.33\n(Kurang)", bi: "60.00\n(Memadai)" },
+            { nisn: "3147088423", nama: "RASYAD KHAIRI MUFIDH", nopes: "T1-26-30-08-0173-0013-4", ttl: "TANGERANG, 13 Mei 2014", mt: "26.67\n(Kurang)", bi: "83.33\n(Baik)" },
+            { nisn: "3135140414", nama: "NUR AISAH", nopes: "T1-26-30-08-0173-0014-3", ttl: "Tangerang, 4 April 2013", mt: "30.00\n(Kurang)", bi: "43.33\n(Kurang)" },
+            { nisn: "3142634008", nama: "NAUFFA AZZAHRA", nopes: "T1-26-30-08-0173-0015-2", ttl: "TANGERANG, 2 Mei 2014", mt: "36.67\n(Memadai)", bi: "43.33\n(Kurang)" },
+            { nisn: "3140370097", nama: "JESSY EVALIA PUTRI", nopes: "T1-26-30-08-0173-0016-9", ttl: "Tangerang, 5 Januari 2014", mt: "40.00\n(Memadai)", bi: "86.67\n(Baik)" },
+            { nisn: "3144608425", nama: "M. RIFKI ADITYA", nopes: "T1-26-30-08-0173-0017-8", ttl: "TANGERANG, 1 Juni 2014", mt: "46.67\n(Memadai)", bi: "70.00\n(Memadai)" },
+            { nisn: "0142597345", nama: "ZAHRA ALMAIRA WIJAYANTI", nopes: "T1-26-30-08-0173-0018-7", ttl: "Tangerang, 9 Januari 2014", mt: "40.00\n(Memadai)", bi: "30.00\n(Kurang)" },
+            { nisn: "3136682242", nama: "NOVAL ANGGARA ARDIWANSAH", nopes: "T1-26-30-08-0173-0019-6", ttl: "TANGERANG, 21 November 2013", mt: "40.00\n(Memadai)", bi: "40.00\n(Kurang)" },
+            { nisn: "0127210800", nama: "EKA DIANSYAH", nopes: "T1-26-30-08-0173-0020-5", ttl: "Tangerang, 10 November 2012", mt: "30.00\n(Kurang)", bi: "43.33\n(Kurang)" },
+            { nisn: "0142832170", nama: "MUHAMAD LUTHFIE THORTUSI", nopes: "T1-26-30-08-0173-0021-4", ttl: "TANGERANG, 11 Maret 2014", mt: "66.67\n(Baik)", bi: "73.33\n(Memadai)" },
+            { nisn: "3133358695", nama: "KAHPI MAULANA", nopes: "T1-26-30-08-0173-0022-3", ttl: "TANGERANG, 8 Juni 2013", mt: "23.33\n(Kurang)", bi: "43.33\n(Kurang)" },
+            { nisn: "3145043401", nama: "ALDIANTO RAMADHAN", nopes: "T1-26-30-08-0173-0023-2", ttl: "Tangerang, 6 Juli 2014", mt: "50.00\n(Memadai)", bi: "36.67\n(Kurang)" },
+            { nisn: "3131256166", nama: "ARAFI FIRMANSYAH", nopes: "T1-26-30-08-0173-0024-9", ttl: "Muaro Jambi, 8 Februari 2013", mt: "50.00\n(Memadai)", bi: "70.00\n(Memadai)" },
+            { nisn: "0133589836", nama: "ADITYA AUDY", nopes: "T1-26-30-08-0173-0025-8", ttl: "KOTABUMI, 25 November 2013", mt: "43.33\n(Memadai)", bi: "83.33\n(Baik)" },
+            { nisn: "0145997843", nama: "AL'KHOLIFI WAHYUDIN DZIKRI", nopes: "T1-26-30-08-0173-0026-7", ttl: "TANGERANG, 25 Juni 2014", mt: "53.33\n(Memadai)", bi: "56.67\n(Memadai)" },
+            { nisn: "3137689573", nama: "EUIS NINGSIH", nopes: "T1-26-30-08-0173-0027-6", ttl: "PANDEGLANG, 7 Oktober 2013", mt: "20.00\n(Kurang)", bi: "60.00\n(Memadai)" },
+            { nisn: "3138022253", nama: "HAFIZ AFRIZAL", nopes: "T1-26-30-08-0173-0028-5", ttl: "CIREBON, 16 Desember 2013", mt: "43.33\n(Memadai)", bi: "76.67\n(Baik)" },
+            { nisn: "0147789475", nama: "MUHAMMAD HARIRI FATHURRIZQI", nopes: "T1-26-30-08-0173-0029-4", ttl: "Tangerang, 23 Januari 2014", mt: "26.67\n(Kurang)", bi: "60.00\n(Memadai)" },
+            { nisn: "3143075068", nama: "AHMAD FACHRI", nopes: "T1-26-30-08-0173-0030-3", ttl: "TANGERANG, 18 April 2014", mt: "36.67\n(Memadai)", bi: "46.67\n(Kurang)" },
+            { nisn: "3136928242", nama: "RAIHANAH SHAKILA NASUTION", nopes: "T1-26-30-08-0173-0031-2", ttl: "Tangerang, 12 September 2013", mt: "33.33\n(Memadai)", bi: "70.00\n(Memadai)" },
+            { nisn: "3138630547", nama: "SITI AULIA ZAHRA", nopes: "T1-26-30-08-0173-0032-9", ttl: "TANGERANG, 15 Januari 2013", mt: "33.33\n(Memadai)", bi: "26.67\n(Kurang)" },
+            { nisn: "0134873474", nama: "MUHAMAD ALFATIR ARDIANSYAH", nopes: "T1-26-30-08-0173-0033-8", ttl: "LEBAK, 5 September 2013", mt: "30.00\n(Kurang)", bi: "66.67\n(Memadai)" },
+            { nisn: "3138474643", nama: "THALITHA JIHAN NUR'AFIFAH", nopes: "T1-26-30-08-0173-0034-7", ttl: "TANGERANG, 17 Desember 2013", mt: "23.33\n(Kurang)", bi: "40.00\n(Kurang)" },
+            { nisn: "3148527068", nama: "MUHAMMAD QORY AHNAF", nopes: "T1-26-30-08-0173-0035-6", ttl: "Tangerang, 21 Maret 2014", mt: "33.33\n(Memadai)", bi: "53.33\n(Memadai)" },
+            { nisn: "0147375473", nama: "BALQIS ADZRA AZZALFA SYAUQIA", nopes: "T1-26-30-08-0173-0036-5", ttl: "TANGERANG, 20 Juni 2014", mt: "26.67\n(Kurang)", bi: "73.33\n(Memadai)" },
+            { nisn: "0147063146", nama: "MUHAMMAD FIKRI HAIQAL", nopes: "T1-26-30-08-0173-0037-4", ttl: "TANGERANG, 4 Februari 2014", mt: "43.33\n(Memadai)", bi: "66.67\n(Memadai)" },
+            { nisn: "3148063320", nama: "NADILA AZZAHRA FAUZANIE", nopes: "T1-26-30-08-0173-0038-3", ttl: "Bangkalan, 27 Mei 2014", mt: "26.67\n(Kurang)", bi: "56.67\n(Memadai)" },
+            { nisn: "0133397816", nama: "ALIFA SUCI MAHARANI", nopes: "T1-26-30-08-0173-0039-2", ttl: "Tangerang, 14 Juli 2013", mt: "43.33\n(Memadai)", bi: "46.67\n(Kurang)" },
+            { nisn: "3131012871", nama: "ALYA NURAENI", nopes: "T1-26-30-08-0173-0040-9", ttl: "TANGERANG, 23 Oktober 2013", mt: "40.00\n(Memadai)", bi: "63.33\n(Memadai)" },
+            { nisn: "0131327651", nama: "SITI NABILAH", nopes: "T1-26-30-08-0173-0041-8", ttl: "Tangerang, 3 September 2013", mt: "40.00\n(Memadai)", bi: "73.33\n(Memadai)" },
+            { nisn: "0123537583", nama: "ARAFAH IFRI RAISYA", nopes: "T1-26-30-08-0173-0042-7", ttl: "Banjar Baru, 20 Agustus 2012", mt: "76.67\n(Baik)", bi: "100.00\n(Baik - Istimewa)" },
+            { nisn: "0138104828", nama: "RAHMA DWI SABRINA", nopes: "T1-26-30-08-0173-0043-6", ttl: "Tangerang, 28 Desember 2013", mt: "40.00\n(Memadai)", bi: "73.33\n(Memadai)" },
+            { nisn: "3148745199", nama: "IZDIHAR QHOIRUL NISAH", nopes: "T1-26-30-08-0173-0044-5", ttl: "Tangerang, 14 Juni 2014", mt: "43.33\n(Memadai)", bi: "53.33\n(Memadai)" },
+            { nisn: "3137800301", nama: "MUHAMMAD RIZKI NURFALAH", nopes: "T1-26-30-08-0173-0045-4", ttl: "Tangerang, 29 Agustus 2013", mt: "23.33\n(Kurang)", bi: "50.00\n(Memadai)" },
+            { nisn: "0139580852", nama: "RAYSHA AZZAHRA PUTRI SETIAWAN", nopes: "T1-26-30-08-0173-0046-3", ttl: "TANGERANG, 29 Juli 2013", mt: "46.67\n(Memadai)", bi: "76.67\n(Baik)" },
+            { nisn: "3148266880", nama: "NADYA PUTRI", nopes: "T1-26-30-08-0173-0047-2", ttl: "Tangerang, 30 Januari 2014", mt: "63.33\n(Baik)", bi: "83.33\n(Baik)" },
+            { nisn: "3138419174", nama: "MUHAMMAD SYARUL RAMADHAN", nopes: "T1-26-30-08-0173-0048-9", ttl: "TANGERANG, 14 Juli 2013", mt: "36.67\n(Memadai)", bi: "40.00\n(Kurang)" }
+        ];
+
+        let currentMode = 'siswa'; // Mode default
+
+        // Inisialisasi awal saat web dimuat
+        window.onload = function() {
+            perbaruiTabelAdmin();
+        };
+
+        // Fungsi Switch Layar (Siswa <=> Admin)
+        function switchMode() {
+            const btn = document.getElementById('btnSwitch');
+            const secSiswa = document.getElementById('sectionSiswa');
+            const secAdmin = document.getElementById('sectionAdmin');
+            const hasilBox = document.getElementById('hasilPencarian');
+
+            if (currentMode === 'siswa') {
+                currentMode = 'admin';
+                btn.innerHTML = `<i class="fas fa-graduation-cap mr-1"></i> Mode Siswa`;
+                secSiswa.classList.replace('block', 'hidden');
+                secAdmin.classList.replace('hidden', 'block');
+                hasilBox.classList.replace('block', 'hidden');
+            } else {
+                currentMode = 'siswa';
+                btn.innerHTML = `<i class="fas fa-user-shield mr-1"></i> Mode Admin`;
+                secAdmin.classList.replace('block', 'hidden');
+                secSiswa.classList.replace('hidden', 'block');
+            }
+        }
+
+        // Fitur Cari Nilai Siswa via NISN
+        function cariSiswa() {
+            const inputNisn = document.getElementById('inputNisn').value.trim();
+            const hasilBox = document.getElementById('hasilPencarian');
+
+            if (!inputNisn) {
+                alert("Harap isi NISN terlebih dahulu!");
+                return;
+            }
+
+            // Cari di array database
+            const siswa = databaseSiswa.find(item => item.nisn === inputNisn);
+
+            hasilBox.classList.remove('hidden');
+            hasilBox.classList.add('block');
+
+            if (siswa) {
+                // Konversi format teks break line nilai
+                const mtFormatted = siswa.mt.replace('\n', ' ');
+                const biFormatted = siswa.bi.replace('\n', ' ');
+
+                hasilBox.innerHTML = `
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-2xl shadow-md p-6 animate-fade-in">
+                        <div class="border-b border-emerald-200 pb-4 mb-4">
+                            <span class="bg-emerald-600 text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">Data Ditemukan</span>
+                            <h3 class="text-2xl font-bold text-slate-800 mt-2">${siswa.nama}</h3>
+                            <p class="text-slate-600 text-sm mt-1">NISN: <span class="font-mono font-semibold">${siswa.nisn}</span> | No. Peserta: <span class="font-mono">${siswa.nopes}</span></p>
+                            <p class="text-slate-500 text-xs">TTL: ${siswa.ttl}</p>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="bg-white p-4 rounded-xl border border-emerald-100 shadow-sm">
+                                <span class="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-1">Matematika</span>
+                                <span class="text-lg font-bold text-slate-800">${mtFormatted}</span>
+                            </div>
+                            <div class="bg-white p-4 rounded-xl border border-emerald-100 shadow-sm">
+                                <span class="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-1">Bahasa Indonesia</span>
+                                <span class="text-lg font-bold text-slate-800">${biFormatted}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                // Jika NISN tidak ditemukan
+                hasilBox.innerHTML = `
+                    <div class="bg-rose-50 border border-rose-200 rounded-2xl p-6 text-center shadow-md">
+                        <i class="fas fa-circle-exclamation text-rose-500 text-4xl mb-2"></i>
+                        <h3 class="text-lg font-bold text-rose-800">NISN Tidak Ditemukan</h3>
+                        <p class="text-rose-600 text-sm mt-1">Nomor NISN <span class="font-mono font-bold">${inputNisn}</span> tidak terdaftar di sistem. Mohon periksa kembali nomor yang Anda masukkan atau hubungi Admin sekolah.</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Fitur Tambah Siswa Baru (Sisi Admin)
+        function tambahDataSiswa(event) {
+            event.preventDefault();
+
+            const nopes = document.getElementById('admNoPeserta').value.trim();
+            const nisn = document.getElementById('admNisn').value.trim();
+            const nama = document.getElementById('admNama').value.trim().toUpperCase();
+            const ttl = document.getElementById('admTtl').value.trim();
+            const mt = document.getElementById('admMt').value.trim();
+            const bi = document.getElementById('admBi').value.trim();
+
+            // Validasi duplikasi NISN
+            if(databaseSiswa.some(s => s.nisn === nisn)) {
+                alert("Gagal! Siswa dengan NISN tersebut sudah ada di database.");
+                return;
+            }
+
+            // Tambah objek data ke array local
+            databaseSiswa.unshift({ nisn, nama, nopes, ttl, mt, bi });
+            
+            // Refresh render tabel admin dan reset formulir
+            perbaruiTabelAdmin();
+            document.getElementById('formAdmin').reset();
+            alert(`Berhasil menambahkan data siswa: ${nama}`);
+        }
+
+        // Sinkronisasi/Render data array ke dalam tabel admin HTML
+        function perbaruiTabelAdmin() {
+            document.getElementById('totalSiswa').innerText = databaseSiswa.length;
+            const tbody = document.getElementById('tabelSiswaAdmin');
+            tbody.innerHTML = '';
+
+            databaseSiswa.forEach(siswa => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50 transition";
+                tr.innerHTML = `
+                    <td class="px-3 py-2 font-mono text-slate-700 font-medium">${siswa.nisn}</td>
+                    <td class="px-3 py-2 font-bold text-slate-800">${siswa.nama}</td>
+                    <td class="px-3 py-2 text-xs">${siswa.mt.replace('\n', ' ')}</td>
+                    <td class="px-3 py-2 text-xs">${siswa.bi.replace('\n', ' ')}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+    </script>
+</body>
+</html>
